@@ -1,22 +1,16 @@
 {
   "name": "task-queue",
   "version": "1.0.0",
-  "description": "Task queue",
-  "main": "index.js",
-  "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
-  },
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/Parsifal/task-queue.git"
-  },
-  "author": "Parsifal",
+  "private": true,
+  "description": "Run asynchronous tasks in FIFO order.",
+  "type": "module",
   "license": "MIT",
-  "bugs": {
-    "url": "https://github.com/Parsifal/task-queue/issues"
+  "author": "Parsifal",
+  "repository": "github:Parsifal/task-queue",
+  "engines": {
+    "node": ">=24.2"
   },
-  "homepage": "https://github.com/Parsifal/task-queue#readme",
-  "devDependencies": {
-    "@types/node": "^18.7.20"
+  "scripts": {
+    "test": "node --test"
   }
 }
