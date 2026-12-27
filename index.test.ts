@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+
 import { TaskQueue } from "./index.ts";
 
 test("tasks wait for predecessors and keep their own results", async () => {
@@ -22,7 +23,9 @@ test("tasks wait for predecessors and keep their own results", async () => {
 
 test("throws and rejections reach their callers without blocking the queue", async () => {
   const queue = new TaskQueue<number>();
-  const first = queue.enqueue(() => { throw new Error("sync"); });
+  const first = queue.enqueue(() => {
+    throw new Error("sync");
+  });
   const second = queue.enqueue(() => Promise.reject(new Error("async")));
   const third = queue.enqueue(() => 42);
   await assert.rejects(first, /sync/);
