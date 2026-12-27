@@ -30,3 +30,17 @@ test("throws and rejections reach their callers without blocking the queue", asy
   assert.equal(await third, 42);
   assert.equal(await queue.enqueue(async () => 7), 7);
 });
+
+test("work added from a running task joins the back of the queue", async () => {
+  const queue = new TaskQueue<number>();
+  const order: number[] = [];
+  let last: Promise<number> | undefined;
+  const first = queue.enqueue(() => {
+    last = queue.enqueue(() => order.push(3));
+    return order.push(1);
+  });
+  const second = queue.enqueue(() => order.push(2));
+  await Promise.all([first, second]);
+  assert.equal(await last, 3);
+  assert.deepEqual(order, [1, 2, 3]);
+});
