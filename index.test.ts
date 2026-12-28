@@ -15,6 +15,7 @@ test("tasks wait for predecessors and return their own results", async () => {
   });
   const second = queue.enqueue(() => order.push(3));
 
+  assert.deepEqual(order, []);
   await Promise.resolve();
   assert.deepEqual(order, [1]);
   gate.resolve();
@@ -34,15 +35,14 @@ test("neither throws nor rejections block later work", async () => {
 });
 
 test("work enqueued inside a task joins the back of the queue", async () => {
-  const queue = new TaskQueue<number>();
+  const queue = new TaskQueue();
   const order: number[] = [];
-  let last: Promise<number> | undefined;
   const first = queue.enqueue(() => {
-    last = queue.enqueue(() => order.push(3));
-    return order.push(1);
+    order.push(1);
+    return { last: queue.enqueue(() => order.push(3)) };
   });
   const second = queue.enqueue(() => order.push(2));
-  await Promise.all([first, second]);
+  const [{ last }] = await Promise.all([first, second]);
   assert.equal(await last, 3);
   assert.deepEqual(order, [1, 2, 3]);
 });
