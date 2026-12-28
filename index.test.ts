@@ -46,3 +46,9 @@ test("work enqueued inside a task joins the back of the queue", async () => {
   assert.equal(await last, 3);
   assert.deepEqual(order, [1, 2, 3]);
 });
+
+test("the result type follows promise resolution even for an explicit promise type", async () => {
+  const queue = new TaskQueue();
+  const result: Promise<number> = queue.enqueue<Promise<number>>(() => Promise.resolve(42));
+  assert.equal(await result, 42);
+});

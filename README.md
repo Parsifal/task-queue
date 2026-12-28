@@ -13,4 +13,6 @@ await Promise.all([first, second]); // [1, 2]
 
 Pass a function. It starts in a microtask. A task can enqueue more work, but awaiting it inside that task deadlocks the queue.
 
-Test with `node --test` on Node.js 26. [Original inspiration](https://stackoverflow.com/questions/53540348/js-async-await-tasks-queue)
+Run `node --test` on Node.js 26, or `npm ci && npm test` to include strict type checks.
+
+[Original inspiration](https://stackoverflow.com/questions/53540348/js-async-await-tasks-queue)
