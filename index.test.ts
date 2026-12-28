@@ -3,7 +3,7 @@ import { test } from "node:test";
 
 import { TaskQueue } from "./index.ts";
 
-test("tasks wait for predecessors and keep their own results", async () => {
+test("tasks wait for predecessors and return their own results", async () => {
   const queue = new TaskQueue();
   const gate = Promise.withResolvers<void>();
   const order: number[] = [];
@@ -14,6 +14,7 @@ test("tasks wait for predecessors and keep their own results", async () => {
     return "done";
   });
   const second = queue.enqueue(() => order.push(3));
+
   await Promise.resolve();
   assert.deepEqual(order, [1]);
   gate.resolve();
@@ -21,11 +22,9 @@ test("tasks wait for predecessors and keep their own results", async () => {
   assert.deepEqual(order, [1, 2, 3]);
 });
 
-test("throws and rejections reach their callers without blocking the queue", async () => {
+test("neither throws nor rejections block later work", async () => {
   const queue = new TaskQueue<number>();
-  const first = queue.enqueue(() => {
-    throw new Error("sync");
-  });
+  const first = queue.enqueue(() => { throw new Error("sync"); });
   const second = queue.enqueue(() => Promise.reject(new Error("async")));
   const third = queue.enqueue(() => 42);
   await assert.rejects(first, /sync/);
@@ -34,7 +33,7 @@ test("throws and rejections reach their callers without blocking the queue", asy
   assert.equal(await queue.enqueue(async () => 7), 7);
 });
 
-test("work added from a running task joins the back of the queue", async () => {
+test("work enqueued inside a task joins the back of the queue", async () => {
   const queue = new TaskQueue<number>();
   const order: number[] = [];
   let last: Promise<number> | undefined;
